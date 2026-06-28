@@ -1,0 +1,531 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>頂級快樂卡 專屬行動方案</title>
+    <style>
+        :root {
+            /* 各頁面專屬識別色 */
+            --color-p1: #00e5ff; /* 首頁：水光藍 */
+            --color-p2: #d500f9; /* Q&A：霓虹紫 */
+            --color-p3: #ffd600; /* 比較：尊榮金 */
+            
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --text-color: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            /* 背景：深邃海軍藍（Navy Blue）漸層至深紫色，呈現深海與夜空的深邃感 */
+            background: linear-gradient(135deg, #001f3f 0%, #170033 50%, #290042 100%);
+            background-attachment: fixed;
+            color: var(--text-color);
+            min-height: 100vh;
+            padding-bottom: 90px;
+            overflow-x: hidden;
+        }
+
+        /* 頂部毛玻璃 Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(0, 31, 63, 0.45);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.6);
+        }
+
+        /* 智慧搜尋列 */
+        .search-container {
+            padding: 15px;
+            position: sticky;
+            top: 60px;
+            z-index: 99;
+            background: linear-gradient(to bottom, rgba(0,31,63,0.8) 0%, rgba(0,31,63,0) 100%);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 0 8px rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder { color: rgba(255, 255, 255, 0.7); }
+        .search-input:focus {
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        /* 頁面切換容器 */
+        .page { display: none; padding: 10px 15px; animation: floatUp 0.6s cubic-bezier(0.165, 0.84, 0.44, 1); }
+        .page.active { display: block; }
+
+        @keyframes floatUp {
+            from { opacity: 0; transform: translateY(30px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* 第一層：輕3D場景插畫風格 飄浮圓角方塊 (毛玻璃) */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255,255,255,0.4);
+            cursor: pointer;
+            position: relative;
+            transform: translateZ(0);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            overflow: hidden;
+        }
+
+        /* 白光邊框與細微掃光效果 */
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg);
+            transition: 0.7s;
+            pointer-events: none;
+        }
+        .glass-card:hover::before { left: 125%; }
+        .glass-card:active { transform: scale(0.97); }
+
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 1.15rem; font-weight: bold; line-height: 1.4;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        /* 抽屜展開區域 */
+        .drawer {
+            max-height: 0; opacity: 0; overflow: hidden;
+            transition: max-height 0.8s cubic-bezier(0.165, 0.84, 0.44, 1), opacity 0.5s ease, margin-top 0.3s ease;
+        }
+        .glass-card.expanded > .drawer {
+            max-height: 3500px; opacity: 1; margin-top: 15px;
+        }
+
+        /* 第二層：繼續點擊後為獨立的「飄浮圓角方塊」呈現 */
+        .inner-glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.2);
+            transition: transform 0.3s ease, background 0.3s ease;
+            cursor: default;
+        }
+        .inner-glass-card:hover { 
+            transform: translateY(-3px); 
+            background: rgba(255, 255, 255, 0.12);
+        }
+        
+        .inner-title { font-weight: 800; margin-bottom: 10px; font-size: 1.05rem; text-shadow: 0 1px 4px #000; letter-spacing: 1px;}
+        .inner-content { font-size: 0.95rem; line-height: 1.6; color: rgba(255,255,255,0.95); }
+        
+        /* 動態加號 */
+        .toggle-icon { font-size: 1.6rem; transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .glass-card.expanded > .card-header .toggle-icon { transform: rotate(45deg); }
+
+        /* 各頁面識別色裝飾 (左側高光線條) */
+        .page1-indicator { border-left: 5px solid var(--color-p1); }
+        .glass-card.expanded.page1-indicator .toggle-icon { color: var(--color-p1); text-shadow: 0 0 10px var(--color-p1); }
+        .page1-indicator .inner-title { color: var(--color-p1); }
+
+        .page2-indicator { border-left: 5px solid var(--color-p2); }
+        .glass-card.expanded.page2-indicator .toggle-icon { color: var(--color-p2); text-shadow: 0 0 10px var(--color-p2); }
+        .page2-indicator .inner-title { color: var(--color-p2); }
+
+        .page3-indicator { border-left: 5px solid var(--color-p3); }
+        .glass-card.expanded.page3-indicator .toggle-icon { color: var(--color-p3); text-shadow: 0 0 10px var(--color-p3); }
+        .page3-indicator .inner-title { color: var(--color-p3); }
+
+        /* 底部導航 */
+        nav {
+            position: fixed; bottom: 0; width: 100%; display: flex;
+            background: rgba(0, 15, 30, 0.7);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-top: 1px solid var(--glass-border);
+            z-index: 100; box-shadow: 0 -10px 30px rgba(0,0,0,0.6);
+        }
+        nav button {
+            flex: 1; padding: 20px 0; background: transparent; border: none;
+            color: rgba(255, 255, 255, 0.6); font-size: 1rem; font-weight: bold;
+            cursor: pointer; transition: all 0.3s ease;
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+        }
+        nav button.active-p1 { color: var(--color-p1); text-shadow: 0 0 12px var(--color-p1); }
+        nav button.active-p2 { color: var(--color-p2); text-shadow: 0 0 12px var(--color-p2); }
+        nav button.active-p3 { color: var(--color-p3); text-shadow: 0 0 12px var(--color-p3); }
+        
+        .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; transition: 0.3s;}
+        nav button.active-p1 .nav-dot { background: var(--color-p1); box-shadow: 0 0 8px var(--color-p1);}
+        nav button.active-p2 .nav-dot { background: var(--color-p2); box-shadow: 0 0 8px var(--color-p2);}
+        nav button.active-p3 .nav-dot { background: var(--color-p3); box-shadow: 0 0 8px var(--color-p3);}
+        
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>💎 頂級快樂卡 行動理專專區</h1>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 智慧搜尋：輸入關鍵字自動展開..." onkeyup="smartSearch()">
+    </div>
+
+    <!-- 第一頁：首頁 (15大重點，含4大分析維度) -->
+    <div id="page1" class="page active">
+        <div id="p1-container"></div>
+    </div>
+
+    <!-- 第二頁：Q&A (指定問題+額外10個維度) -->
+    <div id="page2" class="page">
+        <div id="p2-container"></div>
+    </div>
+
+    <!-- 第三頁：申請資格與同業PK -->
+    <div id="page3" class="page">
+        <div id="p3-container"></div>
+    </div>
+
+    <nav>
+        <button id="btn1" class="active-p1" onclick="switchPage(1)">
+            核心重點<div class="nav-dot"></div>
+        </button>
+        <button id="btn2" onclick="switchPage(2)">
+            權益 Q&A<div class="nav-dot"></div>
+        </button>
+        <button id="btn3" onclick="switchPage(3)">
+            同業比較<div class="nav-dot"></div>
+        </button>
+    </nav>
+
+    <script>
+        /* 
+         * P1 Data: 15 個重點，各自展開獨立飄浮方塊
+         * 結構嚴格遵循 <核心內容><優勢><注意事項><多維度分析>，並附上來源標註
+         */
+        const p1Data = [
+            {
+                title: "1. 無限次豪華車款機接",
+                core: "單筆刷機票或團費金額達 2 萬元，即可享全年不限次數國際機場接送服務 [1, 2]。",
+                adv: "同業多為有限次數，此卡提供無限次且指定雙B品牌及Lexus豪華車款，升等廂型車也免費 [3, 4]。",
+                note: "活動效期為2026/1/1-6/30，當次出國享送機與接機各1次 [5, 6]。",
+                dim: "【商務差旅維度】大幅省下頻繁出國的叫車成本，並保障高階主管的專屬尊榮體面。"
+            },
+            {
+                title: "2. 雙品牌無限次貴賓室",
+                core: "單筆刷機票或團費「不限金額」，即享全年不限次機場貴賓室服務 [1, 2]。",
+                adv: "市場極少數提供 Priority Pass 與 U.FIRST (原龍騰) 雙品牌任選的信用卡 [3, 4]。",
+                note: "當次出國最多享2次額度(雙品牌合計)，僅限正卡人使用 [5, 6]。",
+                dim: "【候機體驗維度】雙品牌能涵蓋全球絕大多數航廈，搭乘任何航空皆能確保休憩品質。"
+            },
+            {
+                title: "3. 海外刷卡最高 4.5% 回饋",
+                core: "產品本身加碼1.5%無上限，搭配全行海外2%與指定國家1%，最高達4.5%回饋 [1, 2]。",
+                adv: "基礎回饋無上限，最高 4.5% 在頂級卡市場中極具競爭力 [3, 4]。",
+                note: "指定國家為日、韓、新、港、美，全行滿額活動需達指定消費門檻 [1, 2]。",
+                dim: "【跨境理財維度】完全抵銷海外交易手續費後，仍可創造高達 3% 的淨利潤。"
+            },
+            {
+                title: "4. 高爾夫球擊球優惠價",
+                core: "每卡無條件每月可致電客服預約指定高爾夫球場「擊球優惠價」1次 [5, 6]。",
+                adv: "揚昇、霧峰、信誼等球場相較現場價有極大價差，讓年費輕鬆回本 [5, 6]。",
+                note: "每月名額限量，限平日使用，必須透過肯驛公司客服預約 [5, 6]。",
+                dim: "【高端社交維度】提供全台頂級球場優惠預訂渠道，完美支援商務聯誼需求。"
+            },
+            {
+                title: "5. 星級飯店平日住房優惠",
+                core: "每月可預約熱門飯店(如礁溪老爺、泰安觀止等)平日住房優惠價1次 [5, 6]。",
+                adv: "保證享有專屬優惠價(約落在 4,500元至 10,500元)，大幅節省國旅開銷 [5, 6]。",
+                note: "每月限量，僅適用於平日住房，且須透過專屬客服安排 [5, 6]。",
+                dim: "【家庭休閒維度】涵蓋各地指標性渡假村，提升持卡人全家旅遊的質感。"
+            },
+            {
+                title: "6. 人氣自助餐廳買一送一",
+                core: "每月可預約人氣自助餐廳(如饗食天堂)「平日 2 人以上同行 1 人免費」1次 [5, 6]。",
+                adv: "實質享有五折優惠，且無需事先累積高額消費門檻即可享有 [5, 6]。",
+                note: "每月限量，限平日用餐，需致電客服預約 [5, 6]。",
+                dim: "【日常餐飲維度】高頻次的剛性需求回饋，能有效增加客戶對卡片的黏著度。"
+            },
+            {
+                title: "7. 遠百專屬貴賓室禮遇",
+                core: "信義A13/板橋/台中大遠百當日刷3千可用；新竹/竹北分店不限金額可用 [5, 6]。",
+                adv: "結合遠東集團主場優勢，提供逛街時專屬的 VIP 休息空間 [5, 6]。",
+                note: "各館每月合併最高使用 5 次，需符合現場貴賓室規範 [5, 6]。",
+                dim: "【集團生態圈維度】強化高資產客戶在自家百貨消費時的絕對優越感。"
+            },
+            {
+                title: "8. 遠東百貨最高全天停車",
+                core: "館內不限金額消費停3小時；滿3仟元享當日營業時間內不限時免費停車 [5, 6]。",
+                adv: "停車時數極為大方，3千元即享全天免費，遠優於一般聯名卡 [5, 6]。",
+                note: "限當日營業時間內，每日限使用不限時優惠 1 次 [5, 6]。",
+                dim: "【市區出行維度】徹底解決信義區、板橋等精華地段高昂的停車成本痛點。"
+            },
+            {
+                title: "9. 遠東SOGO停車與貴賓室",
+                core: "每日憑卡免費停車2小時；全年全台分店貴賓室合計可使用4次 [5, 6]。",
+                adv: "SOGO停車完全免除消費門檻，過卡即可直接享有 [5, 6]。",
+                note: "貴賓室次數為全年度(1/1-12/31)合併計算 [5, 6]。",
+                dim: "【百貨購物維度】即使短暫進入東區商圈用餐或取貨，也能零成本解決停車問題。"
+            },
+            {
+                title: "10. 遠東巨城超長免費停車",
+                core: "館內不限金額消費即享4小時免費；滿500元享當日營業時間內不限時 [7, 8]。",
+                adv: "只要500元超低門檻即可停整天，基本不限額也有4小時 [7, 8]。",
+                note: "限當日營業時間內，需配合巨城館內規範折抵 [7, 8]。",
+                dim: "【區域深耕維度】針對大新竹生活圈提供市場上最強大的在地主場回饋。"
+            },
+            {
+                title: "11. 香格里拉餐飲買一送一",
+                core: "全館餐廳用餐75折起；自助餐廳平日2人以上同行1人免費 [7, 8]。",
+                adv: "自助餐買一送一每年可使用高達24次，商務宴客極度體面省錢 [1, 2]。",
+                note: "台南館獨家享有餐廳天天保留桌服務 [7, 8]。",
+                dim: "【五星級餐宴維度】被評為遠東香格里拉忠實顧客無可替代的餐飲神卡。"
+            },
+            {
+                title: "12. 香格里拉尊榮住宿禮遇",
+                core: "電話訂房享優享價再9折、空房升等及台南館雅仕套房專屬價格 [7, 8]。",
+                adv: "保證價格優於一般訂房網，並附帶空房升等的尊榮感受 [7, 8]。",
+                note: "必須透過電話訂房，升等需視當日現場房況而定 [7, 8]。",
+                dim: "【生活儀式感維度】專屬訂房通道與升等待遇，提升持卡人 VIP 身份認同。"
+            },
+            {
+                title: "13. 最優免年費：2.4萬刷卡金",
+                core: "一般消費刷滿 150 萬元以上，即可獲得 2.4 萬元的刷卡金回饋 [9, 10]。",
+                adv: "同業需千萬門檻才免年費，此卡僅需150萬即回饋2.4萬等同免年費 [3, 4]。",
+                note: "迎新需於核卡90天內；續卡為年度內，且皆須先繳全額年費 [9, 10]。",
+                dim: "【資產配置維度】集中保費或大筆開銷，即可輕鬆達成免年費的絕佳投資報酬。"
+            },
+            {
+                title: "14. 新戶首刷迎新贈萬點",
+                core: "核卡後次月底前，不限金額一般消費刷1筆，即贈 HAPPY GO 1 萬點 [9, 10]。",
+                adv: "首刷條件極度寬鬆簡單，一萬點可用於百貨靈活折抵 [9, 10]。",
+                note: "限核卡前6個月內未持正卡之新戶，稅費/學費等不計入一般消費 [9, 10]。",
+                dim: "【獲客行銷維度】低門檻的豐厚獎勵能有效降低頂級客戶申辦時的猶豫期。"
+            },
+            {
+                title: "15. 天天市區停車與保費",
+                core: "當月一般消費1筆，次月享天天2小時免費市區停車；臺幣保費享0.5%無上限 [7, 8]。",
+                adv: "市區停車免除同業高額月消費門檻；保費回饋無上限極具吸引力 [3, 4, 7, 8]。",
+                note: "停車限嘟嘟房/24TPS且每日1次；保費回饋僅限臺幣保單 [7, 8]。",
+                dim: "【剛性需求維度】精準打中開車族與高資產大額保單客戶的每月痛點。"
+            }
+        ];
+
+        /* P2 Data: Q&A (指定13題 + 額外10個維度) */
+        const p2Data = [
+            { q: "頂級快樂卡的核心禮遇有哪些？", a: "包含5大核心：1.無限次豪華機接與雙品牌貴賓室。2.每月預約高爾夫/飯店/自助餐優惠。3.集團百貨最強免費停車與貴賓室。4.香格里拉餐廳75折及買一送一。5.刷滿150萬贈2.4萬刷卡金最優等同免年費 [1, 2]。" },
+            { q: "這張卡與其他銀行的頂級卡相比優勢？", a: "CP值極高！優勢在於：機接與貴賓室為「無限次」且無機票刷卡門檻，提供雙B豪華車與雙品牌任選；且免年費機制只需刷150萬，遠低於同業的一千萬門檻 [1-4]。" },
+            { q: "海外刷卡最高4.5%回饋如何達成？", a: "結合三項：1.卡片本身1.5%無上限。2.全行海外月刷滿2.5萬贈2%。3.指定國家(日韓新港美)月刷滿5萬贈1%。合併即可達最高4.5% [1, 2]。" },
+            { q: "高爾夫球場擊球與飯店住房優惠價有哪些？", a: "高爾夫球場平日約落在 1,700至3,600元；熱門飯店平日約落在 4,500至10,500元 [5, 6]。" },
+            { q: "新戶首刷禮贈送的HAPPY GO點數怎麼領？", a: "限核卡前6個月未曾持有正卡之新戶，繳納全額年費後，於核卡次月底前「不限金額一般消費刷1筆」即可獲贈 [9, 10]。" },
+            { q: "這張卡出國旅遊的機場接送與貴賓室詳情？", a: "機接：單筆機票滿2萬享全年不限次(指定雙B與Lexus豪華車，當次接送各1次)。貴賓室：機票不限金額，全年不限次(PP/U.FIRST任選，當次享2次) [1, 2, 5, 6]。" },
+            { q: "如何透過消費獲得最高額的刷卡金回饋？", a: "只要累積一般消費刷滿 150 萬元以上，即可獲得最高 2.4 萬元的刷卡金回饋 [9, 10]。" },
+            { q: "一般消費有哪些項目被排除在首刷禮外？", a: "依規定，稅費、水電瓦斯、學費、醫療費等皆不列入一般消費的累積範圍，詳細依網頁說明為準 [9, 10]。" },
+            { q: "刷滿150萬贈送的2.4萬刷卡金如何領取？", a: "需繳全額年費且限正卡。迎新活動為核卡後90天內達成；續卡回饋為持卡年度內達成 [9, 10]。" },
+            { q: "哪些國家的刷卡消費加碼 1%？", a: "指定加碼 1% 的國家包含：日本、韓國、新加坡、香港、美國 [1, 2]。" },
+            { q: "遠東香格里拉有哪些餐飲優惠？", a: "全館餐廳用餐75折起；自助餐平日2人以上同行1人免費；台南遠東香格里拉享有天天保留桌禮遇 [7, 8]。" },
+            { q: "高爾夫球場預約的禮遇詳情？", a: "每月無條件可致電肯驛客服預約指定球場「擊球優惠價」1次。其中揚昇、霧峰、信誼等球場與現場價差大，擊球更划算 [5, 6]。" },
+            { q: "香格里拉飯店有哪些具體的餐廳優惠內容？", a: "除了全餐廳75折起，最常使用的是自助餐廳優惠，只要平日2人以上同行即享1人免費，每年可高達24次 [1, 2, 7, 8]。" },
+            /* 10個額外維度 */
+            { q: "【持卡成本維度】年費收費標準為何？", a: "本卡為高端 T&E 付費制頂級卡，正附卡皆須先繳納全額年費，每卡為 24,000 元 [9, 10]。" },
+            { q: "【都會行車維度】遠百與SOGO的館內停車差異？", a: "遠百館內不限金額即停3小時，滿3仟全天免費；遠東SOGO則是每日憑實體卡直接免費停車2小時 [5, 6]。" },
+            { q: "【旅遊保障維度】此卡出國有哪些保險權益？", a: "只要符合刷卡條件，即提供公共運輸工具 5,000 萬傷害保險，以及 100 萬附加傷害醫療險 [1, 2]。" },
+            { q: "【市區便利維度】市區免費停車的條件會很高嗎？", a: "完全不會。只要「當月有1筆一般消費(不限金額)」，次月即可任選嘟嘟房或24TPS永固享有天天2小時免費停車 [7, 8]。" },
+            { q: "【回饋級距維度】如果刷不到150萬，有其他回饋嗎？", a: "有的。刷滿 50 萬至 80 萬贈刷卡金 8 仟元；刷滿 80 萬至 150 萬贈 1.2 萬元 [9, 10]。" },
+            { q: "【客戶續約維度】續卡持卡人有什麼專屬回饋？", a: "持卡年度內一般消費刷滿 150 萬以上，同樣贈送 2.4 萬刷卡金，最優等同免除次年年費 [9, 10]。" },
+            { q: "【資產管理維度】大額保單代扣繳有回饋嗎？", a: "有的，刷臺幣保費享有 0.5% 現金回饋，而且回饋金額無上限，非常適合高資產戶 [7, 8]。" },
+            { q: "【競品分析維度：星展】與星展極耀卡的差異點？", a: "星展年費高達3.6萬且無免年費機制，機接僅提供一般車款，市區停車需月刷2萬且僅限週末使用 [3, 4, 9, 10]。" },
+            { q: "【競品分析維度：永豐】與永豐永傳卡的對比優勢？", a: "永豐需刷滿1千萬才免年費，貴賓室與機接皆限12次且有1.5萬門檻。遠銀僅需150萬回饋2.4萬，且服務為無限次 [3, 4, 9, 10]。" },
+            { q: "【活動效期維度】公告之優惠權益效期到何時？", a: "本次公告之迎新、機場接送、貴賓室等核心活動，適用期間皆為 2026/1/1 至 2026/6/30 [5, 6]。" }
+        ];
+
+        /* P3 Data: 資格與同業PK */
+        const p3Data = [
+            {
+                title: "申請資格與收費標準",
+                content: "本卡定位為「高端 T&E 付費制頂級卡」。<br><br>參與本卡各項迎新或年度滿額回饋活動，皆需先繳納全額年費，正卡與附卡年費皆為每卡 <strong>$24,000</strong> 元 [9, 10]。",
+                dim: "【客群定位維度】鎖定願意為尊榮服務付費，並能集中高額消費以換取實質回報的頂級客群。"
+            },
+            {
+                title: "PK 星展極耀無限卡",
+                content: "【年費】星展 $36,000 且無滿額免年費機制 (遠銀150萬即最優免年費)。<br>【機場】星展機接雖不限額，但僅提供「一般車款」(廂型車需自費)，且貴賓室僅單一品牌。<br>【停車】星展需月刷2萬且僅限週末，遠銀月刷1筆不限額即可天天停車 [3, 4, 9, 10]。",
+                dim: "【實用性維度】遠銀在用車等級、貴賓室選擇及市區停車門檻上，全面輾壓星展。"
+            },
+            {
+                title: "PK 台新卓富無限卡",
+                content: "【免年費門檻】台新需刷滿 $1仟萬 才能免除 $2.5萬年費，遠銀僅需150萬即回饋2.4萬。<br>【機場次數】台新機接全年限制 12 次，貴賓室限制 16 次；遠銀則豪邁提供全年「無限次」服務 [3, 4, 9, 10]。",
+                dim: "【尊榮感受維度】遠銀打破了傳統銀行對次數的斤斤計較，無限次服務帶來真正的財富自由感。"
+            },
+            {
+                title: "PK 永豐永傳世界卡",
+                content: "【消費門檻】永豐同樣需刷滿 $1仟萬 才能免除 $2.4萬年費。<br>【機場門檻】機接與貴賓室單筆機票皆需刷滿 $1.5萬。<br>【機場次數】機接與貴賓室全年皆僅提供 12 次(機接僅為一般車款) [3, 4, 9, 10]。",
+                dim: "【服務天花板維度】遠銀無論在免年費門檻、服務次數與車款等級上，都給予持卡人更高的性價比。"
+            }
+        ];
+
+        /* 渲染邏輯 */
+        function initRender() {
+            // Render P1
+            const p1 = document.getElementById('p1-container');
+            p1Data.forEach(item => {
+                p1.innerHTML += `
+                <div class="glass-card page1-indicator searchable-item" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span>${item.title}</span>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="drawer">
+                        <div class="inner-glass-card">
+                            <div class="inner-title">&lt;核心內容&gt;</div>
+                            <div class="inner-content">${item.core}</div>
+                        </div>
+                        <div class="inner-glass-card">
+                            <div class="inner-title">&lt;優勢&gt;</div>
+                            <div class="inner-content">${item.adv}</div>
+                        </div>
+                        <div class="inner-glass-card">
+                            <div class="inner-title">&lt;注意事項&gt;</div>
+                            <div class="inner-content">${item.note}</div>
+                        </div>
+                        <div class="inner-glass-card">
+                            <div class="inner-title">&lt;多維度分析&gt;</div>
+                            <div class="inner-content">${item.dim}</div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            // Render P2
+            const p2 = document.getElementById('p2-container');
+            p2Data.forEach((item, index) => {
+                p2.innerHTML += `
+                <div class="glass-card page2-indicator searchable-item" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span>Q${index+1}: ${item.q}</span>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="drawer">
+                        <div class="inner-glass-card">
+                            <div class="inner-title">💡 專業解答</div>
+                            <div class="inner-content">${item.a}</div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            // Render P3
+            const p3 = document.getElementById('p3-container');
+            p3Data.forEach(item => {
+                p3.innerHTML += `
+                <div class="glass-card page3-indicator searchable-item" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span>${item.title}</span>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="drawer">
+                        <div class="inner-glass-card">
+                            <div class="inner-title">📌 重點解析</div>
+                            <div class="inner-content">${item.content}</div>
+                        </div>
+                        <div class="inner-glass-card">
+                            <div class="inner-title">&lt;多維度分析&gt;</div>
+                            <div class="inner-content">${item.dim}</div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+        }
+
+        /* 頁籤切換 */
+        function switchPage(num) {
+            document.getElementById('searchInput').value = '';
+            
+            document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(el => {
+                el.classList.remove('active-p1');
+                el.classList.remove('active-p2');
+                el.classList.remove('active-p3');
+            });
+
+            document.getElementById('page' + num).classList.add('active');
+            document.getElementById('btn' + num).classList.add('active-p' + num);
+            
+            smartSearch(); // Reset states
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        /* 點擊展開/收合 (避免點擊內部卡片時觸發收合) */
+        function toggleCard(el) {
+            el.classList.toggle('expanded');
+        }
+        
+        // 阻止內部卡片事件冒泡
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.inner-glass-card')) {
+                e.stopPropagation();
+            }
+        });
+
+        /* 智慧搜尋：即時篩選並強制展開符合條件的方塊 */
+        function smartSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const activePage = document.querySelector('.page.active');
+            const items = activePage.querySelectorAll('.searchable-item');
+
+            items.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                if (query === '') {
+                    card.style.display = 'block';
+                    card.classList.remove('expanded');
+                } else if (text.includes(query)) {
+                    card.style.display = 'block';
+                    card.classList.add('expanded'); // 強制展開
+                } else {
+                    card.style.display = 'none';
+                    card.classList.remove('expanded');
+                }
+            });
+        }
+
+        // 啟動渲染
+        window.onload = initRender;
+
+    </script>
+</body>
+</html>
